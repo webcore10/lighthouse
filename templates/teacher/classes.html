@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Классы — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <span class="page-title">Классы</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <a href="{{ url_for('teacher_create_class') }}" class="btn-s blue">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Класс
+      </a>
+      <a href="{{ url_for('teacher_profile') }}" class="profile-btn">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="page-content">
+
+    {% if my_classes or old_classes %}
+
+    {# Tabs: my classes (from DB) #}
+    {% if my_classes %}
+    <div style="margin-bottom:12px">
+      {% for c in my_classes %}
+      <a href="{{ url_for('teacher_classes', class_id=c['id']) }}"
+         class="class-tab-btn {% if sel_id == c['id'] %}active{% endif %}">
+        {{ c['name'] }}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Legacy class selector #}
+    {% if old_classes and not my_classes %}
+    <form method="get" action="">
+      <select class="class-dropdown" name="class" onchange="this.form.submit()">
+        {% for c in old_classes %}
+        <option value="{{ c }}" {% if c == sel_name %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+
+    {# Invite link for selected class #}
+    {% if sel_class %}
+    <div class="section" style="margin-top:4px">
+      <div class="section-header"><span class="section-title">Ссылка для учеников</span></div>
+      {% if invite_link %}
+      <div class="invite-box">
+        <div class="invite-link-text" id="class-link">{{ invite_link }}</div>
+        <button class="invite-copy-btn" onclick="copyLink('class-link')">Копировать</button>
+      </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('teacher_gen_class_invite', class_id=sel_id) }}" style="margin-top:8px">
+        <button class="btn btn-gray" type="submit" style="width:auto;padding:8px 16px;font-size:13px">
+          {{ 'Обновить ссылку' if invite_link else 'Создать ссылку' }}
+        </button>
+      </form>
+    </div>
+    {% endif %}
+
+    {# Students list #}
+    {% if students %}
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">Ученики</span>
+          <span class="section-count">{{ students|length }}</span>
+        </div>
+        {% for s in students %}
+          {% set av_color = avatar_colors.get(s['avatar'] or 'av1', '#5BC8E8') %}
+          <div class="student-item">
+            {% if s['photo_path'] %}
+            <img class="ava ava-photo" src="{{ url_for('static', filename=s['photo_path']) }}" alt="" style="width:36px;height:36px">
+            {% else %}
+            <div class="ava" style="background:{{ av_color }};width:36px;height:36px;font-size:14px">{{ s['name'][0] }}</div>
+            {% endif %}
+            <span class="student-name">{{ s['name'] }}</span>
+            <span class="task-arr">›</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% elif sel_id or sel_name %}
+      <div class="empty">В этом классе пока нет учеников</div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty" style="margin-top:60px">
+      <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      Создайте первый класс и пригласите учеников.
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function copyLink(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent.trim()).then(() => toast('Ссылка скопирована'));
+}
+</script>
+{% endblock %}

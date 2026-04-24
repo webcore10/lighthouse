@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Мой профиль — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <span class="page-title">Мой профиль</span>
+  </div>
+  <div class="page-content">
+    {% set av_color = AVATAR_COLORS.get(user['avatar'] or 'av1', '#5BC8E8') %}
+    <div class="profile-hero">
+      <div class="profile-ava-wrap">
+        {% if user['photo_path'] %}
+        <img class="profile-ava ava-photo" src="{{ url_for('static', filename=user['photo_path']) }}" alt="" id="hero-ava" style="object-fit:cover">
+        {% else %}
+        <div class="profile-ava" id="hero-ava" data-initial="{{ user['name'][0] }}"
+             style="background:{{ av_color }};font-size:24px;font-weight:700;color:#fff">
+          {{ user['name'][0] }}
+        </div>
+        {% endif %}
+      </div>
+      <div>
+        <div class="profile-name">{{ user['name'] }}</div>
+        <div class="profile-role">{{ 'учитель ' + user['subject'] if user['subject'] else 'учитель' }}</div>
+      </div>
+    </div>
+
+    <div class="profile-rows">
+      {% if user['organization'] %}
+      <div class="profile-row">
+        <span class="profile-row-label">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+          Организация
+        </span>
+        <span class="profile-row-val">{{ user['organization'] }}</span>
+      </div>
+      {% endif %}
+      {% if user['subject'] %}
+      <div class="profile-row">
+        <span class="profile-row-label">
+          <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+          Предмет
+        </span>
+        <span class="profile-row-val">{{ user['subject'] }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="section" style="margin-top:20px">
+      <div class="section-header"><span class="section-title">Фото и иконка профиля</span></div>
+      <form method="post" enctype="multipart/form-data" id="ava-form">
+        <input type="hidden" name="avatar" id="avatar-input" value="{{ user['avatar'] or 'av1' }}">
+
+        <label class="photo-upload-area" for="photo-input">
+          <input type="file" id="photo-input" name="photo" accept="image/*">
+          <img id="photo-preview" class="upload-preview" alt="">
+          <div id="photo-ph">
+            <div class="upload-ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+            <div class="upload-txt">Загрузить фото</div>
+          </div>
+        </label>
+
+        <div class="ava-grid">
+          {% for key, color in avatars.items() %}
+          <button type="button" class="ava-opt {% if (user['avatar'] or 'av1') == key %}selected{% endif %}"
+                  style="background:{{ color }}"
+                  onclick="selectAvatar(this,'{{ key }}')">
+            {{ user['name'][0] }}
+          </button>
+          {% endfor %}
+        </div>
+        <button class="btn btn-primary" type="submit" style="margin-top:14px">Сохранить</button>
+      </form>
+    </div>
+
+    <a href="{{ url_for('logout') }}"><button class="logout-btn">Выйти из аккаунта</button></a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>setupUpload('photo-input','photo-preview','photo-ph');</script>
+{% endblock %}

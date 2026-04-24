@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Вход — Маяк{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-logo">
+    <h1>Маяк</h1>
+    <p>Учёба стала проще</p>
+  </div>
+  <div class="auth-card">
+    <h2 class="auth-title">Войти</h2>
+    {% if error %}<div class="error-msg">{{ error }}</div>{% endif %}
+    <form method="post">
+      <div class="form-group">
+        <label>Email</label>
+        <input class="form-control" type="email" name="email" placeholder="example@school.ru" required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input class="form-control" type="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button class="btn btn-primary" type="submit">Войти</button>
+    </form>
+  </div>
+  <p class="auth-switch">Нет аккаунта директора? <a href="{{ url_for('register') }}">Зарегистрировать школу</a></p>
+</div>
+{% endblock %}

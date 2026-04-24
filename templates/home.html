@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Главная — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <div class="page-date">{{ today_display }}</div>
+    <a href="{{ url_for('profile') }}" class="profile-btn">
+      {% if session.get('user_photo') %}
+      <img src="{{ url_for('static', filename=session.get('user_photo')) }}" alt="">
+      {% else %}
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      {% endif %}
+    </a>
+  </div>
+  <div class="page-content">
+
+    <div class="section">
+      <div class="section-header"><span class="section-title">Сделать сегодня</span></div>
+      {% for t in personal_today %}
+      <form method="post" action="{{ url_for('toggle_personal', tid=t['id']) }}" style="margin:0">
+        <button type="submit" class="task-item">
+          <span class="chk"></span>
+          <span class="task-name">{{ t['title'] }}</span>
+          {% if t['task_time'] %}<span class="task-time">{{ t['task_time'][:5] }}</span>{% endif %}
+        </button>
+      </form>
+      {% endfor %}
+      {% for t in school_today %}
+      <a href="{{ url_for('task_detail', tid=t['id']) }}" class="task-item">
+        <span class="chk {% if t.get('submitted') %}done{% endif %}"></span>
+        <span class="task-name {% if t.get('submitted') %}strike{% endif %}">{{ t['title'] }}</span>
+        {% if t['due_time'] %}<span class="task-time">{{ t['due_time'][:5] }}</span>{% endif %}
+        <span class="task-arr">›</span>
+      </a>
+      {% endfor %}
+      {% if not personal_today and not school_today %}
+      <div class="empty">Задач на сегодня нет</div>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">График загруженности</span>
+        <a href="{{ url_for('progress') }}" style="color:var(--text-2);font-size:18px">›</a>
+      </div>
+      <div class="chart-card">
+        <div class="chart-wrap"><canvas id="workload-chart"></canvas></div>
+      </div>
+    </div>
+
+    {% if completed %}
+    <div class="section">
+      <div class="section-header"><span class="section-title">Выполнено сегодня</span></div>
+      {% for t in completed %}
+      <div class="done-item">
+        <div class="done-chk"></div>
+        <span class="task-name strike">{{ t['title'] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const w = {{ workload|safe }};
+makeChart('workload-chart', w.map(d=>d.date+'\n'+d.day), w.map(d=>d.value), 'Задач');
+</script>
+{% endblock %}

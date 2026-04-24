@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Работы учеников — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <span class="page-title">Входящие</span>
+    <a href="{{ url_for('teacher_profile') }}" class="profile-btn">
+      {% if session.get('user_photo') %}
+      <img src="{{ url_for('static', filename=session.get('user_photo')) }}" alt="">
+      {% else %}
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      {% endif %}
+    </a>
+  </div>
+  <div class="page-content">
+    {% if subs %}
+      {% for s in subs %}
+        {% set av_color = avatar_colors.get(s['avatar'] or 'av1', '#5BC8E8') %}
+        <a href="{{ url_for('teacher_review', sub_id=s['sub_id']) }}" class="sub-card">
+          {% if s['photo_path'] %}
+          <img class="ava ava-photo" src="{{ url_for('static', filename=s['photo_path']) }}" alt="" style="width:36px;height:36px">
+          {% else %}
+          <div class="ava" style="background:{{ av_color }};width:36px;height:36px;font-size:14px">{{ s['student_name'][0] }}</div>
+          {% endif %}
+          <div class="sub-card-info">
+            <div class="sub-card-name">{{ s['student_name'] }}</div>
+            <div class="sub-card-meta">{{ s['task_title'] }} · {{ s['class_name'] }}</div>
+          </div>
+          <span class="task-arr">›</span>
+        </a>
+      {% endfor %}
+    {% else %}
+      <div class="empty" style="margin-top:60px">
+        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg></div>
+        Сданных работ пока нет
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

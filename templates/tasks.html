@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Задачи — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <span class="page-title">Задачи</span>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="ai-btn" onclick="openAI()">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 110 20A10 10 0 0112 2z"/><path d="M9 9h.01M15 9h.01M9.5 14a4 4 0 005 0"/></svg>
+        AI план
+      </button>
+      <a href="{{ url_for('profile') }}" class="profile-btn">
+        {% if session.get('user_photo') %}
+        <img src="{{ url_for('static', filename=session.get('user_photo')) }}" alt="">
+        {% else %}
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        {% endif %}
+      </a>
+    </div>
+  </div>
+  <div class="page-content">
+
+    {% if personal %}
+    <div class="section">
+      <div class="section-header"><span class="section-title">Личные задачи</span></div>
+      {% for t in personal %}
+      <div class="task-item">
+        <form method="post" action="{{ url_for('toggle_personal', tid=t['id']) }}" style="margin:0;flex-shrink:0">
+          <button type="submit" class="chk {% if t['is_completed'] %}done{% endif %}" style="cursor:pointer"></button>
+        </form>
+        <span class="task-name {% if t['is_completed'] %}strike{% endif %}">{{ t['title'] }}</span>
+        {% if t['task_time'] %}<span class="task-time">{{ t['task_time'][:5] }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if school %}
+    <div class="section">
+      <div class="section-header"><span class="section-title">Учёба</span></div>
+      {% for t in school %}
+      <a href="{{ url_for('task_detail', tid=t['id']) }}" class="task-item">
+        <span class="chk {% if t.get('submitted') %}done{% endif %}"></span>
+        <span class="task-name {% if t.get('submitted') %}strike{% endif %}">{{ t['title'] }}</span>
+        {% if t['due_date'] %}<span class="task-time">{{ t['due_date'][5:] }}</span>{% endif %}
+        <span class="task-arr">›</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if ai_plans %}
+    <div class="section">
+      <div class="section-header"><span class="section-title">AI Планы</span></div>
+      {% for p in ai_plans %}
+      <div class="ai-plan-card">
+        <div class="ai-plan-top">
+          <span class="ai-badge">AI</span>
+          <span class="ai-plan-title">{{ p['task_title'] }}</span>
+        </div>
+        <div class="ai-plan-text">{{ p['plan_content'] }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not personal and not school and not ai_plans %}
+    <div class="empty" style="margin-top:60px">
+      <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg></div>
+      Задач пока нет
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- AI Modal -->
+<div class="modal-bg hidden" id="ai-modal">
+  <div class="modal-sheet">
+    <div class="modal-banner">
+      <div class="modal-banner-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <h2>AI Помощник</h2>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text-2);margin-bottom:20px;line-height:1.6">
+        AI проанализирует все ваши задачи и составит приоритетный план с учётом дедлайнов.
+      </p>
+      <button class="btn btn-primary" onclick="generateAllPlan()" style="width:100%">Создать план</button>
+    </div>
+    <div class="modal-footer"><button onclick="closeAI()">Отмена</button></div>
+  </div>
+</div>
+{% endblock %}

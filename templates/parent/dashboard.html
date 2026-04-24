@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Прогресс ученика — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <span class="page-title">Успеваемость</span>
+  </div>
+  <div class="page-content">
+
+    {% if students|length > 1 %}
+    <div style="margin-bottom:16px">
+      <form method="get">
+        <select class="class-dropdown" name="student_id" onchange="this.form.submit()">
+          {% for s in students %}
+          <option value="{{ s['id'] }}" {% if s['id']==sel_student_id %}selected{% endif %}>{{ s['name'] }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if student %}
+    {% set av_color = AVATAR_COLORS.get(student['avatar'] or 'av1', '#5BC8E8') %}
+    <div class="profile-hero" style="margin-bottom:20px">
+      {% if student['photo_path'] %}
+      <img class="profile-ava ava-photo" src="{{ url_for('static', filename=student['photo_path']) }}" alt="" style="object-fit:cover">
+      {% else %}
+      <div class="profile-ava" style="background:{{ av_color }};font-size:24px;font-weight:700;color:#fff">
+        {{ student['name'][0] }}
+      </div>
+      {% endif %}
+      <div>
+        <div class="profile-name">{{ student['name'] }}</div>
+        <div class="profile-role">{{ student['class_name'] or 'ученик' }}</div>
+      </div>
+    </div>
+
+    {# Progress chart #}
+    <div class="section">
+      <div class="section-header"><span class="section-title">Активность за неделю</span></div>
+      <div class="chart-card">
+        <div class="chart-wrap"><canvas id="prog-chart"></canvas></div>
+      </div>
+    </div>
+
+    {# School tasks #}
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Школьные задания</span>
+        <span class="section-count">{{ school_tasks|length }}</span>
+      </div>
+      {% for t in school_tasks %}
+      <div class="task-item" style="cursor:default">
+        <span class="chk"></span>
+        <span class="task-name">{{ t['title'] }}</span>
+        {% if t['due_date'] %}<span class="task-time">{{ t['due_date'] }}</span>{% endif %}
+      </div>
+      {% else %}
+      <div class="empty">Нет школьных заданий</div>
+      {% endfor %}
+    </div>
+
+    {# Personal tasks #}
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Личные задачи</span>
+        <span class="section-count">{{ personal_tasks|length }}</span>
+      </div>
+      {% for t in personal_tasks %}
+      <div class="task-item" style="cursor:default">
+        <span class="chk {% if t['is_completed'] %}done{% endif %}"></span>
+        <span class="task-name {% if t['is_completed'] %}strike{% endif %}">{{ t['title'] }}</span>
+        {% if t['task_date'] %}<span class="task-time">{{ t['task_date'] }}</span>{% endif %}
+      </div>
+      {% else %}
+      <div class="empty">Нет личных задач</div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty" style="margin-top:80px">
+      <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+      Нет привязанных учеников.<br>Попросите ребёнка прислать вам ссылку из профиля.
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('logout') }}"><button class="logout-btn">Выйти из аккаунта</button></a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if prog %}
+<script>
+const _pd = {{ prog|safe }};
+makeChart('prog-chart', _pd.map(r=>r.date), _pd.map(r=>r.value));
+</script>
+{% endif %}
+{% endblock %}

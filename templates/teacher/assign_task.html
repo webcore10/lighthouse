@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Создать задание — Маяк{% endblock %}
+{% block content %}
+<div class="page" style="padding-bottom:40px">
+  <div class="page-header" style="padding-bottom:4px">
+    <a href="{{ url_for('teacher_tasks') }}" class="back-pill">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Назад
+    </a>
+    <span class="page-title" style="font-size:20px">Новое задание</span>
+  </div>
+  <div class="page-content">
+    <form method="post" enctype="multipart/form-data">
+
+      {% if error %}
+      <div style="padding:12px 16px;background:rgba(255,59,48,.12);border-radius:12px;
+                  color:#FF3B30;font-size:14px;margin-bottom:16px">{{ error }}</div>
+      {% endif %}
+
+      <div class="form-group" style="margin-bottom:20px">
+        <input class="form-control" type="text" name="title" placeholder="Название задания" required
+               value="{{ form.title if form else '' }}" style="font-size:17px;padding:15px 16px">
+      </div>
+
+      {# Classes selection #}
+      <div class="section">
+        <div class="section-header"><span class="section-title">Классы</span></div>
+        {% if my_classes %}
+          <div class="class-check-list">
+            {% for c in my_classes %}
+            <label class="class-check-item">
+              <input type="checkbox" name="class_ids" value="{{ c['id'] }}"
+                     {% if sel_class_ids and c['id'] in sel_class_ids %}checked{% endif %}>
+              <span class="class-check-name">{{ c['name'] }}</span>
+              <span class="class-check-box"></span>
+            </label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="form-group">
+            <label>Введите класс вручную</label>
+            <input class="form-control" type="text" name="class_name_manual" placeholder="11-Г"
+                   value="{{ form.class_name_manual if form else '' }}">
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="form-group" style="margin-top:16px">
+        <label>Тип задания</label>
+        <select class="form-control" name="task_type">
+          {% set sel_type = form.task_type if form else 'Домашнее задание' %}
+          <option {% if sel_type=='Домашнее задание' %}selected{% endif %}>Домашнее задание</option>
+          <option {% if sel_type=='Контрольная работа' %}selected{% endif %}>Контрольная работа</option>
+          <option {% if sel_type=='Самостоятельная работа' %}selected{% endif %}>Самостоятельная работа</option>
+          <option {% if sel_type=='Проект' %}selected{% endif %}>Проект</option>
+          <option {% if sel_type=='Реферат' %}selected{% endif %}>Реферат</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Дата сдачи <span style="color:var(--text-3);font-weight:400">(необязательно)</span></label>
+        <input class="form-control" type="date" name="due_date"
+               value="{{ form.due_date if form else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label>Текст задания</label>
+        <textarea class="form-control" name="description" rows="4"
+                  placeholder="Опишите задание подробно…">{{ form.description if form else '' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Изображение <span style="color:var(--text-3);font-weight:400">(необязательно)</span></label>
+        <label class="upload-area" for="task-img-input">
+          <input type="file" id="task-img-input" name="image" accept="image/*">
+          <img id="task-img-preview" class="upload-preview" alt="">
+          <div id="task-img-ph">
+            <div class="upload-ico">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div class="upload-txt">Прикрепить изображение</div>
+          </div>
+        </label>
+      </div>
+
+      <button class="btn btn-primary" type="submit">Создать задание</button>
+      <a href="{{ url_for('teacher_tasks') }}">
+        <button class="btn btn-gray" type="button">Отмена</button>
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>setupUpload('task-img-input','task-img-preview','task-img-ph');</script>
+{% endblock %}

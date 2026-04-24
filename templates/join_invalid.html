@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Недействительная ссылка — Маяк{% endblock %}
+{% block content %}
+<div class="auth-wrap" style="text-align:center">
+  <div class="auth-logo">
+    <h1>Маяк</h1>
+  </div>
+  <div class="auth-card" style="text-align:center;padding:40px 24px">
+    <div style="margin-bottom:16px;display:flex;justify-content:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div>
+    <h2 class="auth-title">Ссылка недействительна</h2>
+    <p style="color:var(--text-2);font-size:14px;margin-bottom:20px">
+      Эта ссылка-приглашение уже использована или устарела.<br>
+      Попросите нового приглашения у учителя или директора.
+    </p>
+    <a href="{{ url_for('login') }}"><button class="btn btn-primary">На страницу входа</button></a>
+  </div>
+</div>
+{% endblock %}

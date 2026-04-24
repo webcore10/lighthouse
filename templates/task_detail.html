@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}{{ task['title'] }} — SchoolApp{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header" style="padding-bottom:4px">
+    <a href="{{ url_for('tasks') }}" class="back-link">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Назад
+    </a>
+    <a href="{{ url_for('profile') }}" class="profile-btn">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+  </div>
+  <div class="page-content">
+    <h1 class="detail-title">{{ task['title'] }}</h1>
+
+    <div class="section">
+      <div class="section-header"><span class="section-title">Описание задачи</span></div>
+      <div class="info-card">
+        <div class="info-row">
+          <span class="info-label">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Отправитель
+          </span>
+          <span class="info-val">{{ task['teacher_name'] }}</span>
+        </div>
+        {% if task['due_date'] %}
+        <div class="info-row">
+          <span class="info-label">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Время
+          </span>
+          <span class="info-val">На {{ task['due_date'] }}{% if task['due_time'] %}, {{ task['due_time'][:5] }}{% endif %}</span>
+        </div>
+        {% endif %}
+        <div class="info-row">
+          <span class="info-label">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            Тип
+          </span>
+          <span class="info-val">{{ task['task_type'] }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% if task['description'] %}
+    <div class="section">
+      <div class="section-header"><span class="section-title">Текст</span></div>
+      <div class="text-box">{{ task['description'] }}</div>
+    </div>
+    {% endif %}
+
+    {% if task['image_path'] %}
+    <div class="section">
+      <div class="section-header"><span class="section-title">Изображение</span></div>
+      <img src="{{ url_for('static', filename=task['image_path']) }}"
+           style="width:100%;border-radius:13px;border:1px solid var(--border)" alt="">
+    </div>
+    {% endif %}
+
+    {% if feedback %}
+    <div class="section">
+      <div class="section-header"><span class="section-title">Комментарий учителя</span></div>
+      <div class="feedback-card">
+        <div class="feedback-label">Ответ учителя</div>
+        <div class="feedback-text">{{ feedback['comment'] }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="section">
+      <div class="section-header"><span class="section-title">Сдать задание</span></div>
+      <form method="post" action="{{ url_for('submit_task', tid=task['id']) }}" enctype="multipart/form-data">
+        <label class="upload-area" for="img-input">
+          <input type="file" id="img-input" name="image" accept="image/*">
+          <img id="img-preview" class="upload-preview" alt="">
+          <div id="upload-ph">
+            <div class="upload-ico">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div class="upload-txt">Прикрепить изображение</div>
+          </div>
+        </label>
+        {% if my_sub %}
+        {% if feedback %}
+        <div style="padding:10px 14px;background:rgba(52,199,89,.12);border-radius:10px;
+                    font-size:13px;color:#34C759;margin-bottom:14px;display:flex;align-items:center;gap:6px">
+          <svg style="width:14px;height:14px;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Проверено · {{ my_sub['submitted_at'][:10] }}
+        </div>
+        {% else %}
+        <div style="padding:10px 14px;background:rgba(255,204,0,.10);border-radius:10px;
+                    font-size:13px;color:#FFCC00;margin-bottom:14px;display:flex;align-items:center;gap:6px">
+          <svg style="width:14px;height:14px;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Сдано {{ my_sub['submitted_at'][:10] }} · Ожидает проверки
+        </div>
+        {% endif %}
+        {% endif %}
+        <button class="btn btn-primary" type="submit">Сдать задание</button>
+      </form>
+    </div>
+
+    {% if subs %}
+    <div class="section" style="margin-top:24px">
+      <div class="section-header"><span class="section-title">Выполнена</span></div>
+      {% for s in subs %}
+        {% set av_color = AVATAR_COLORS.get(s['avatar'] or 'av1', '#5BC8E8') %}
+        <div class="sub-item">
+          <div class="ava" style="background:{{ av_color }}">{{ s['student_name'][0] }}</div>
+          <span class="sub-name">{{ s['student_name'] }}</span>
+          <span class="sub-class">{{ s['class_name'] }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</br></br></br></br>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>setupUpload('img-input','img-preview','upload-ph');</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Добавление задачи — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header" style="padding-bottom:4px">
+    <span class="page-title">Новая задача</span>
+    <a href="{{ url_for('teacher_profile') if session.get('user_role')=='teacher' else url_for('profile') }}" class="profile-btn">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+  </div>
+  <div class="page-content">
+    <form method="post" id="add-form">
+
+      <div class="form-group" style="margin-bottom:20px">
+        <input class="form-control" type="text" name="title" placeholder="Название задачи" required
+               style="font-size:17px;padding:15px 16px" autofocus>
+      </div>
+
+      <input type="hidden" name="task_date" id="task-date-hidden">
+
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">Дата</span>
+          <span id="date-label" style="font-size:13px;color:var(--accent)"></span>
+        </div>
+        <div id="cal-picker"></div>
+      </div>
+
+      {# Reminder #}
+      <div class="section" style="margin-top:20px">
+        <div class="section-header"><span class="section-title">Напоминание</span></div>
+        <input type="hidden" name="reminder" id="remind-hidden" value="none">
+        <div class="remind-grid">
+          <button type="button" class="remind-opt active" data-val="none" onclick="setRemind(this,'none')">
+            <div class="remind-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 01-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0118 8"/><path d="M6.26 6.26A5.86 5.86 0 006 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 00-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div>
+            <div class="remind-lbl">Нет</div>
+          </button>
+          <button type="button" class="remind-opt" data-val="morning" onclick="setRemind(this,'morning')">
+            <div class="remind-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 00-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="8 6 12 2 16 6"/></svg></div>
+            <div class="remind-lbl">Утром</div>
+          </button>
+          <button type="button" class="remind-opt" data-val="evening" onclick="setRemind(this,'evening')">
+            <div class="remind-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 00-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg></div>
+            <div class="remind-lbl">Вечером</div>
+          </button>
+          <button type="button" class="remind-opt" data-val="custom" onclick="setRemind(this,'custom')">
+            <div class="remind-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14 15"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/></svg></div>
+            <div class="remind-lbl">Своё время</div>
+          </button>
+        </div>
+        <div id="remind-time-row" style="display:none;margin-top:10px">
+          <input class="form-control" type="time" name="task_time" placeholder="Время напоминания">
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:20px">
+        <div class="section-header"><span class="section-title">Описание <span style="font-size:12px;color:var(--text-3)">(необязательно)</span></span></div>
+        <textarea class="form-control" name="description" rows="3" placeholder="Детали задачи…"></textarea>
+      </div>
+
+      <div style="padding-bottom:10px;margin-top:20px">
+        <button class="btn btn-primary" type="submit">Добавить задачу</button>
+      </div>
+    </form>
+  </div>
+</br></br></br></br></br>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+CalPicker('cal-picker', 'task-date-hidden');
+
+function setRemind(el, val) {
+  document.querySelectorAll('.remind-opt').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('remind-hidden').value = val;
+  document.getElementById('remind-time-row').style.display = val === 'custom' ? '' : 'none';
+}
+</script>
+{% endblock %}

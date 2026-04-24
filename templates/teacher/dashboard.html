@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Кабинет учителя — SchoolApp{% endblock %}
+{% block content %}
+<div class="page teacher-page" style="padding-bottom:30px">
+  <div class="page-header">
+    <span class="page-title">Мои задания</span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="{{ url_for('assign_task') }}" class="btn-s blue">+ Задание</a>
+      <a href="{{ url_for('profile') }}" class="profile-btn">
+        <img src="/static/img/user.png" width="18" alt="">
+      </a>
+    </div>
+  </div>
+  <div class="page-content">
+    <div style="background:var(--bg-card);border-radius:13px;padding:14px 16px;border:1px solid var(--border);margin-bottom:20px;display:flex;align-items:center;gap:12px">
+      <div class="profile-ava" style="width:44px;height:44px">
+        <img src="/static/img/user.png" width="20" alt="">
+      </div>
+      <div>
+        <div style="font-weight:600">{{ session.user_name }}</div>
+        <div style="font-size:13px;color:var(--text-2)">учитель</div>
+      </div>
+      <a href="{{ url_for('logout') }}" style="margin-left:auto;font-size:13px;color:var(--red)">Выйти</a>
+    </div>
+
+    {% if tasks %}
+      {% for t in tasks %}
+      <div class="t-task">
+        <div class="t-task-top">
+          <span class="t-task-title">{{ t['title'] }}</span>
+          <span class="t-class-tag">{{ t['class_name'] }}</span>
+        </div>
+        <div class="t-meta">
+          {{ t['task_type'] }}
+          {% if t['due_date'] %} · {{ t['due_date'] }}{% endif %}
+          · Сдано: {{ t['sub_count'] }}
+        </div>
+        <div class="t-actions">
+          <a href="{{ url_for('view_submissions', tid=t['id']) }}" class="btn-s blue">Работы</a>
+          <form method="post" action="{{ url_for('delete_task', tid=t['id']) }}" style="margin:0"
+                onsubmit="return confirm('Удалить задание?')">
+            <button type="submit" class="btn-s red">Удалить</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty" style="margin-top:60px">
+        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        Заданий пока нет.<br>Нажмите «+ Задание», чтобы добавить.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

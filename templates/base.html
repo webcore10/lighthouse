@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>{% block title %}Маяк{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+
+{# ── SIDEBAR (desktop) ── #}
+{% if session.get('user_id') %}
+{% set role = session.get('user_role') %}
+<nav class="sidebar">
+  <div class="sidebar-logo">
+<svg width="28" height="28" viewBox="0 0 1378 1378" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M961.682 1155.82C972.727 1155.82 981.682 1164.78 981.682 1175.82V1246C981.682 1257.05 972.727 1266 961.682 1266H419.531C408.486 1266 399.531 1257.05 399.531 1246V1175.82C399.531 1164.78 408.486 1155.82 419.531 1155.82H961.682Z" fill="#88C0D0"/>
+<path d="M804.059 532.729H576.419C571.14 532.729 566.77 536.832 566.439 542.1L529.732 1125.09C529.369 1130.85 533.942 1135.72 539.712 1135.72H841.486C847.261 1135.72 851.835 1130.85 851.465 1125.08L814.039 542.088C813.701 536.825 809.333 532.729 804.059 532.729Z" fill="#88C0D0"/>
+<rect x="512.684" y="405.43" width="349.886" height="107.199" rx="10" fill="#88C0D0"/>
+<line x1="788.236" y1="264.098" x2="788.236" y2="368.097" stroke="#88C0D0" stroke-width="30" stroke-linecap="round"/>
+<line x1="788.236" y1="264.098" x2="788.236" y2="368.097" stroke="#88C0D0" stroke-width="30" stroke-linecap="round"/>
+<line x1="578.307" y1="264.098" x2="578.307" y2="368.097" stroke="#88C0D0" stroke-width="30" stroke-linecap="round"/>
+<line x1="578.307" y1="264.098" x2="578.307" y2="368.097" stroke="#88C0D0" stroke-width="30" stroke-linecap="round"/>
+<path d="M637.75 321.308L666.891 348.07C670.947 351.796 677.253 351.54 680.994 347.497L738.994 284.831" stroke="#88C0D0" stroke-width="20" stroke-linecap="round"/>
+<path d="M855.871 226.02H519.385L674.228 102.444L687.628 28L699.539 102.444L855.871 226.02Z" fill="#88C0D0"/>
+<path d="M1377.72 220.809L833.535 287.809V348.853L1377.72 418.085V220.809Z" fill="url(#paint0_linear_4287_25)"/>
+<path d="M1.99969 220.809L546.184 287.809V348.853L1.99969 418.085V220.809Z" fill="url(#paint1_linear_4287_25)"/>
+<defs>
+<linearGradient id="paint0_linear_4287_25" x1="1377.72" y1="311.631" x2="834.28" y2="319.075" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D9D9D9" stop-opacity="0"/>
+<stop offset="1" stop-color="#88C0D0"/>
+</linearGradient>
+<linearGradient id="paint1_linear_4287_25" x1="1.99969" y1="311.631" x2="545.439" y2="319.075" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D9D9D9" stop-opacity="0"/>
+<stop offset="1" stop-color="#88C0D0"/>
+</linearGradient>
+</defs>
+</svg>
+
+    <span class="sidebar-logo-text">Маяк</span>
+  </div>
+  <div class="sidebar-nav">
+    {% if role == 'teacher' %}
+      <a href="{{ url_for('teacher_home') }}" class="sidebar-item {% if request.endpoint in ['teacher_home','teacher_dashboard'] %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Главная
+      </a>
+      <a href="{{ url_for('teacher_tasks') }}" class="sidebar-item {% if request.endpoint in ['teacher_tasks','assign_task','teacher_task_detail'] %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Задачи
+      </a>
+      <a href="{{ url_for('teacher_calendar') }}" class="sidebar-item {% if request.endpoint=='teacher_calendar' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Календарь
+      </a>
+      <a href="{{ url_for('teacher_classes') }}" class="sidebar-item {% if request.endpoint in ['teacher_classes','teacher_create_class'] %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Классы
+      </a>
+      <a href="{{ url_for('assign_task') }}" class="sidebar-add">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Добавить задание
+      </a>
+    {% elif role == 'director' %}
+      <a href="{{ url_for('director_dashboard') }}" class="sidebar-item {% if request.endpoint=='director_dashboard' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Школа
+      </a>
+      <a href="{{ url_for('add_task') }}" class="sidebar-add">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Добавить задачу
+      </a>
+    {% elif role == 'parent' %}
+      <a href="{{ url_for('parent_dashboard') }}" class="sidebar-item {% if request.endpoint=='parent_dashboard' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Успеваемость
+      </a>
+    {% else %}
+      <a href="{{ url_for('home') }}" class="sidebar-item {% if request.endpoint=='home' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Главная
+      </a>
+      <a href="{{ url_for('tasks') }}" class="sidebar-item {% if request.endpoint in ['tasks','task_detail'] %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Задачи
+      </a>
+      <a href="{{ url_for('calendar_view') }}" class="sidebar-item {% if request.endpoint=='calendar_view' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Календарь
+      </a>
+      <a href="{{ url_for('progress') }}" class="sidebar-item {% if request.endpoint=='progress' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Прогресс
+      </a>
+      <a href="{{ url_for('add_task') }}" class="sidebar-add">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Добавить задачу
+      </a>
+    {% endif %}
+  </div>
+
+  {# Sidebar profile #}
+  {% set profile_url = url_for('teacher_profile') if role=='teacher' else (url_for('director_profile') if role=='director' else (url_for('parent_dashboard') if role=='parent' else url_for('profile'))) %}
+  <a href="{{ profile_url }}" class="sidebar-profile" style="margin-top:auto">
+    {% if session.get('user_photo') %}
+    <img class="sidebar-ava ava-photo" src="{{ url_for('static', filename=session.get('user_photo')) }}" alt="">
+    {% else %}
+    {% set av_color = AVATAR_COLORS.get(session.get('user_avatar','av1'), '#5BC8E8') %}
+    <div class="sidebar-ava" style="background:{{ av_color }}">{{ session.get('user_name','?')[0] }}</div>
+    {% endif %}
+    <span class="sidebar-profile-name">{{ session.get('user_name','Профиль') }}</span>
+  </a>
+</nav>
+{% endif %}
+
+{# ── MAIN CONTENT ── #}
+<div class="main-area">
+  {% block content %}{% endblock %}
+</div>
+
+{# ── BOTTOM NAV (mobile) ── #}
+{% if session.get('user_id') %}
+  {% set role = session.get('user_role') %}
+  {% if role == 'teacher' %}
+  <nav class="bottom-nav">
+    <div class="nav-pill">
+      <a href="{{ url_for('teacher_home') }}" class="nav-btn {% if request.endpoint in ['teacher_home','teacher_dashboard'] %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Главная</span>
+      </a>
+      <a href="{{ url_for('teacher_tasks') }}" class="nav-btn {% if request.endpoint in ['teacher_tasks','assign_task','teacher_task_detail'] %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Задачи</span>
+      </a>
+      <a href="{{ url_for('teacher_calendar') }}" class="nav-btn {% if request.endpoint=='teacher_calendar' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Календарь</span>
+      </a>
+      <a href="{{ url_for('teacher_classes') }}" class="nav-btn {% if request.endpoint in ['teacher_classes','teacher_create_class'] %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <span>Классы</span>
+      </a>
+    </div>
+    <a href="{{ url_for('assign_task') }}" class="nav-plus">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </a>
+  </nav>
+  {% elif role == 'director' %}
+  <nav class="bottom-nav">
+    <div class="nav-pill">
+      <a href="{{ url_for('director_dashboard') }}" class="nav-btn {% if request.endpoint=='director_dashboard' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Школа</span>
+      </a>
+    </div>
+    <a href="{{ url_for('add_task') }}" class="nav-plus">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </a>
+  </nav>
+  {% elif role == 'parent' %}
+  <nav class="bottom-nav">
+    <div class="nav-pill">
+      <a href="{{ url_for('parent_dashboard') }}" class="nav-btn active">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Успеваемость</span>
+      </a>
+      <a href="{{ url_for('logout') }}" class="nav-btn">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Выйти</span>
+      </a>
+    </div>
+  </nav>
+  {% else %}
+  <nav class="bottom-nav">
+    <div class="nav-pill">
+      <a href="{{ url_for('home') }}" class="nav-btn {% if request.endpoint=='home' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Главная</span>
+      </a>
+      <a href="{{ url_for('tasks') }}" class="nav-btn {% if request.endpoint in ['tasks','task_detail'] %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Задачи</span>
+      </a>
+      <a href="{{ url_for('calendar_view') }}" class="nav-btn {% if request.endpoint=='calendar_view' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Календарь</span>
+      </a>
+      <a href="{{ url_for('progress') }}" class="nav-btn {% if request.endpoint=='progress' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Прогресс</span>
+      </a>
+    </div>
+    <a href="{{ url_for('add_task') }}" class="nav-plus">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </a>
+  </nav>
+  {% endif %}
+{% endif %}
+
+</div>{# .app-shell #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

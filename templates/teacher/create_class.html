@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Создать класс — Маяк{% endblock %}
+{% block content %}
+<div class="page" style="padding-bottom:30px">
+  <div class="page-header" style="padding-bottom:4px">
+    <a href="{{ url_for('teacher_classes') }}" class="back-link">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Назад
+    </a>
+    <span class="page-title" style="font-size:20px">Новый класс</span>
+    <span></span>
+  </div>
+  <div class="page-content">
+    <form method="post">
+      <div class="form-group">
+        <label>Название класса</label>
+        <input class="form-control" type="text" name="name" placeholder="11-Г" required autofocus>
+      </div>
+      <p style="font-size:13px;color:var(--text-2);margin:-6px 0 16px">
+        После создания класса вы получите ссылку для приглашения учеников.
+      </p>
+      <button class="btn btn-primary" type="submit">Создать класс</button>
+      <a href="{{ url_for('teacher_classes') }}">
+        <button class="btn btn-gray" type="button">Отмена</button>
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}

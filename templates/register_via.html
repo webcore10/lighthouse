@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — Маяк{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-logo">
+    <h1>Маяк</h1>
+    <p>
+      {% if inv_type == 'teacher' %}Вы регистрируетесь как учитель
+      {% elif inv_type == 'student' %}Вы регистрируетесь как ученик
+      {% elif inv_type == 'parent' %}Вы регистрируетесь как родитель
+      {% endif %}
+    </p>
+  </div>
+
+  {% if inv_type == 'teacher' and context.school_name %}
+  <div class="invite-ctx-card">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>{{ context.school_name }}</span>
+  </div>
+  {% elif inv_type == 'student' and context.class_name %}
+  <div class="invite-ctx-card">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    <span>Класс {{ context.class_name }}{% if context.school_name %} · {{ context.school_name }}{% endif %}</span>
+  </div>
+  {% elif inv_type == 'parent' and context.student_name %}
+  <div class="invite-ctx-card">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Ученик: {{ context.student_name }}</span>
+  </div>
+  {% endif %}
+
+  <div class="auth-card">
+    <h2 class="auth-title">Создать аккаунт</h2>
+    {% if error %}<div class="error-msg">{{ error }}</div>{% endif %}
+    <form method="post">
+      <div class="form-group">
+        <label>Полное имя</label>
+        <input class="form-control" type="text" name="name" placeholder="Иванов Иван Иванович" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input class="form-control" type="email" name="email" placeholder="example@mail.ru" required>
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input class="form-control" type="password" name="password" placeholder="Минимум 6 символов" required minlength="6">
+      </div>
+      {% if inv_type == 'teacher' %}
+      <div class="form-group">
+        <label>Предмет <span style="color:var(--text-3);font-weight:400">(необязательно)</span></label>
+        <input class="form-control" type="text" name="subject" placeholder="Математика, Русский язык…">
+      </div>
+      {% endif %}
+      <button class="btn btn-primary" type="submit">Создать аккаунт</button>
+    </form>
+  </div>
+  <p class="auth-switch">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+</div>
+{% endblock %}

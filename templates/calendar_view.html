@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Календарь — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <span class="page-title">Календарь</span>
+    <a href="{{ url_for('profile') }}" class="profile-btn">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+  </div>
+  <div class="page-content cal-page-content">
+
+    <div class="cal-col-left">
+      <div class="cal-card">
+        <div class="cal-header">
+          <a href="{{ url_for('calendar_view', year=pY, month=pM, date=sel) }}" class="cal-nav">‹</a>
+          <span class="cal-month">{{ month_name }}</span>
+          <a href="{{ url_for('calendar_view', year=nY, month=nM, date=sel) }}" class="cal-nav">›</a>
+        </div>
+        <div class="cal-grid">
+          {% for dh in day_headers %}<div class="cal-dh">{{ dh }}</div>{% endfor %}
+          {% for week in grid %}
+            {% for day in week %}
+              {% if day == 0 %}
+                <span class="cal-day empty"></span>
+              {% else %}
+                {% set ds = '%04d-%02d-%02d'|format(year, month, day) %}
+                <a href="{{ url_for('calendar_view', year=year, month=month, date=ds) }}"
+                   class="cal-day{% if ds==today %} today{% elif ds==sel %} sel{% endif %}{% if ds in has_tasks %} has{% endif %}">{{ day }}</a>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="cal-col-right">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">
+            {% set parts = sel.split('-') %}
+            {{ parts[2]|int }} {{ {'01':'янв','02':'фев','03':'мар','04':'апр','05':'май','06':'июн','07':'июл','08':'авг','09':'сен','10':'окт','11':'ноя','12':'дек'}[parts[1]] }}
+          </span>
+        </div>
+        {% for t in tasks_sel %}
+        <form method="post" action="{{ url_for('toggle_personal', tid=t['id']) }}" style="margin:0">
+          <button type="submit" class="task-item">
+            <span class="chk {% if t['is_completed'] %}done{% endif %}"></span>
+            <span class="task-name {% if t['is_completed'] %}strike{% endif %}">{{ t['title'] }}</span>
+            {% if t['task_time'] %}<span class="task-time">{{ t['task_time'][:5] }}</span>{% endif %}
+          </button>
+        </form>
+        {% endfor %}
+        {% for t in school_sel %}
+        <a href="{{ url_for('task_detail', tid=t['id']) }}" class="task-item">
+          <span class="chk {% if t.get('submitted') %}done{% endif %}"></span>
+          <span class="task-name {% if t.get('submitted') %}strike{% endif %}">{{ t['title'] }}</span>
+          {% if t['due_time'] %}<span class="task-time">{{ t['due_time'][:5] }}</span>{% endif %}
+          <span class="task-arr">›</span>
+        </a>
+        {% endfor %}
+        {% if not tasks_sel and not school_sel %}
+        <div class="empty">Нет задач на этот день</div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

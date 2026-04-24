@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Панель директора — Маяк{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <span class="page-title">Школа</span>
+    <a href="{{ url_for('director_profile') }}" class="profile-btn">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+  </div>
+  <div class="page-content">
+
+    {% if school %}
+    <div class="school-hero">
+      <div class="school-ico">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div>
+        <div class="school-name">{{ school['name'] }}</div>
+        {% if school['organization'] %}<div class="school-org">{{ school['organization'] }}</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# ── Invite link for teachers ── #}
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Ссылка для учителей</span>
+      </div>
+      {% if teacher_link %}
+      <div class="invite-box">
+        <div class="invite-link-text" id="teacher-link">{{ teacher_link }}</div>
+        <button class="invite-copy-btn" onclick="copyLink('teacher-link')">Копировать</button>
+      </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('director_gen_teacher_invite') }}" style="margin-top:8px">
+        <button class="btn btn-gray" type="submit" style="width:auto;padding:10px 20px;font-size:14px">
+          {{ 'Обновить ссылку' if teacher_link else 'Создать ссылку' }}
+        </button>
+      </form>
+    </div>
+
+    {# ── Teachers ── #}
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Учителя</span>
+        <span class="section-count">{{ teachers|length }}</span>
+      </div>
+      {% if teachers %}
+        {% for t in teachers %}
+        {% set av_color = AVATAR_COLORS.get(t['avatar'] or 'av1', '#5BC8E8') %}
+        <div class="student-item">
+          {% if t['photo_path'] %}
+          <img class="ava ava-photo" src="{{ url_for('static', filename=t['photo_path']) }}" alt="">
+          {% else %}
+          <div class="ava" style="background:{{ av_color }};width:36px;height:36px;font-size:14px">{{ t['name'][0] }}</div>
+          {% endif %}
+          <div style="flex:1;min-width:0">
+            <div class="student-name">{{ t['name'] }}</div>
+            {% if t['subject'] %}<div style="font-size:12px;color:var(--text-2)">{{ t['subject'] }}</div>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">Учителей пока нет. Отправьте ссылку выше.</div>
+      {% endif %}
+    </div>
+
+    {# ── Classes ── #}
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Классы</span>
+        <span class="section-count">{{ classes|length }}</span>
+      </div>
+      {% if classes %}
+        {% for c in classes %}
+        <div class="t-task">
+          <div class="t-task-top">
+            <span class="t-task-title">{{ c['name'] }}</span>
+            <span class="t-class-tag">{{ c['teacher_name'] or 'без учителя' }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">Классов пока нет.</div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function copyLink(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent.trim()).then(() => toast('Ссылка скопирована'));
+}
+</script>
+{% endblock %}
